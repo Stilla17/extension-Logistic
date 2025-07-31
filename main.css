@@ -1,0 +1,4 @@
+.row.new-row td,
+.rowAlt.new-row td {
+    background-color: #aaffaa !important;
+}
