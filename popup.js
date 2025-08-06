@@ -1,23 +1,14 @@
-// let time1 = document.querySelector('#time1');
-// let time2 = document.querySelector('#time2');
-// let startBtn = document.querySelector('.btn');
+document.getElementById("startBtn").addEventListener("click", () => {
+    const fromValue = parseFloat(document.getElementById("from").value.replace(',', '.'));
+    const toValue = parseFloat(document.getElementById("to").value.replace(',', '.'));
 
-// startBtn.addEventListener('click', () => {
-//     let fromVal = parseInt(time1.value);
-//     let toVal = parseInt(time2.value);
+    if (isNaN(fromValue) || isNaN(toValue) || fromValue >= toValue) {
+        alert("Iltimos, to‘g‘ri vaqt oralig‘i kiriting!");
+        return;
+    }
 
-//     if (isNaN(fromVal) || isNaN(toVal) || fromVal < 0 || toVal < 0 || fromVal >= toVal) {
-//         console.error("❌ Noto‘g‘ri vaqt oralig‘i!");
-//         return;
-//     }
-
-//     stopAutoClick = false;
-
-//     const randomDelay = Math.floor(Math.random() * (toVal - fromVal + 1)) + fromVal;
-
-//     console.log(`⏱ ${randomDelay} ms ichida Search tugmasi bosiladi...`);
-
-//     setTimeout(() => {
-//         simulateSearchClick();
-//     }, randomDelay);
-// });
+    chrome.storage.local.set({ refreshFrom: fromValue, refreshTo: toValue, startAuto: true }, () => {
+        console.log("✅ Interval saqlandi:", fromValue, toValue);
+        window.close(); // popup yopiladi
+    });
+});

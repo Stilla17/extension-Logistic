@@ -21,7 +21,8 @@
         }
     ],
     "permissions": [
-        "scripting",
-        "tabs"
+        "storage",
+        "activeTab",
+        "scripting"
     ]
 }

@@ -1,8 +1,13 @@
 let previousOrders = [];
 let stopAutoClick = false;
+let timeoutId = null;
+
 const LOCAL_STORAGE_KEY = 'jbhunt_previous_orders_list';
 const HIGHLIGHT_COLOR = '#aaffaa';
 const OLD_ORDER_COLOR = '#ffaaaa';
+
+let body = document.querySelector('.mainPage')
+let div = document.createElement('div')
 
 function saveOrdersToLocalStorage(orders) {
     try {
@@ -43,13 +48,21 @@ function markRows() {
     if (current.length === 0) return;
 
     const currentValues = current.map(c => c.value);
-    let updated = false;
 
     current.forEach(({ value, element }) => {
         const isNew = !previousOrders.includes(value);
         highlightRow(element, isNew);
         if (isNew) {
             console.log("🟢 Yangi buyurtma:", value);
+            div.style.setProperty('width', "200px", 'important');
+            div.style.setProperty('background-color', "green", 'important');
+            div.style.setProperty('padding', "20px", 'important');
+            div.style.setProperty('z-index', "10", 'important');
+            div.innerHTML = "🟢 Yangi buyurtma:"
+            setTimeout(() => {
+                div.style.setProperty('display', "none", 'important');
+            }, 2000)
+            body.prepend(div)
             updated = true;
         } else {
             console.log("🔴 Eski buyurtma:", value);
@@ -59,16 +72,15 @@ function markRows() {
     previousOrders = Array.from(new Set([...previousOrders, ...currentValues]));
     saveOrdersToLocalStorage(previousOrders);
 
-    if (updated) stopAutoClick = true;
 }
 
-function simulateSearchClick() {
+function autoRefreshLoop() {
     if (stopAutoClick) return;
 
     const loading = document.querySelector('[id*="loading"], [class*="loading"]');
     if (loading && window.getComputedStyle(loading).display !== "none") {
         console.log("⏳ Yuklanmoqda...");
-        setTimeout(simulateSearchClick, 500);
+        timeoutId = setTimeout(autoRefreshLoop, 500);
         return;
     }
 
@@ -78,23 +90,23 @@ function simulateSearchClick() {
         btn.click();
     }
 
-    const randomDelay = Math.floor(Math.random() * 3000) + 2000; // 2000ms - 5000ms
-    console.log(`⏱ Keyingi tekshiruv: ${randomDelay}ms`);
-    setTimeout(simulateSearchClick, randomDelay);
+    const randomDelay = Math.floor(Math.random() * 3000) + 2000;
+    console.log(`⏱ Keyingi refresh: ${randomDelay}ms`);
+
+    timeoutId = setTimeout(autoRefreshLoop, randomDelay);
 }
 
-// === MutationObserver orqali jadvalni kuzatish ===
 function observeTableChanges() {
     const table = document.querySelector('table.panelTableFormat');
     if (!table) {
-        console.log("❌ Jadval topilmadi. Qaytadan tekshiriladi...");
+        console.log("❌ Jadval topilmadi. Qayta tekshiriladi...");
         setTimeout(observeTableChanges, 1000);
         return;
     }
 
     const observer = new MutationObserver((mutationsList) => {
-        const relevant = mutationsList.some(m => m.addedNodes.length > 0 || m.type === 'childList');
-        if (relevant) {
+        const changed = mutationsList.some(m => m.type === "childList" && m.addedNodes.length > 0);
+        if (changed) {
             console.log("📈 Jadval yangilandi.");
             markRows();
         }
@@ -112,8 +124,24 @@ function listenForStopKey() {
     document.addEventListener("keydown", (e) => {
         if (e.shiftKey && e.key.toLowerCase() === "q") {
             stopAutoClick = !stopAutoClick;
-            console.log(stopAutoClick ? "🛑 Avto refresh OFF" : "▶️ Avto refresh ON");
-            if (!stopAutoClick) simulateSearchClick();
+
+            if (stopAutoClick) {
+                clearTimeout(timeoutId);
+                console.log("🛑 Auto-refresh to‘xtadi");
+                div.style.setProperty('width', "200px", 'important');
+                div.style.setProperty('background-color', "red", 'important');
+                div.style.setProperty('z-index', "10", 'important');
+                div.style.setProperty('padding', "20px", 'important');
+                div.innerHTML = "🛑 Avto refresh to'xtatildi"
+                setTimeout(() => {
+                    div.style.setProperty('display', "none", 'important');
+                }, 2000)
+                body.prepend(div)
+
+            } else {
+                console.log("▶️ Auto-refresh boshlandi");
+                autoRefreshLoop();
+            }
         }
     });
 }
@@ -121,8 +149,13 @@ function listenForStopKey() {
 window.addEventListener("load", () => {
     previousOrders = loadOrdersFromLocalStorage();
     console.log("📂 Oldingi buyurtmalar:", previousOrders);
+    body.style.setProperty('position', "relative", 'important');
+    div.style.setProperty('position', "absolute", 'important');
+
+    div.style.setProperty('top', "0", 'important');
+    div.style.setProperty('right', "0", 'important');
+
     markRows();
     observeTableChanges();
-    simulateSearchClick();
     listenForStopKey();
 });
