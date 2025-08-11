@@ -1,0 +1,14 @@
+.row.new-row td,
+.rowAlt.new-row td {
+    background-color: #aaffaa !important;
+}
+
+.row.new-order:hover td,
+.rowAlt.new-order:hover td {
+    background-color: #aaffaa !important;
+}
+
+.row.old-order:hover td,
+.rowAlt.old-order:hover td {
+    background-color: #ffcccc !important;
+}

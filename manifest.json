@@ -1,0 +1,27 @@
+{
+    "manifest_version": 3,
+    "name": "Search Table",
+    "version": "1.3",
+    "description": "Yangi qo‘shilgan qatorni yashil qiladi.",
+    "action": {
+        "default_popup": "./popup.html",
+        "default_title": "Click Interval Selector"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "https://jbtloadboard.jbhunt.com/jbhLoads/otrLoads/viewOtrLoads.do?method=search"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "css": [
+                "main.css"
+            ]
+        }
+    ],
+    "permissions": [
+        "scripting",
+        "tabs"
+    ]
+}
